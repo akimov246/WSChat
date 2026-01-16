@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Регистрация WSChat</title>
+</head>
+<body>
+    <form>
+        <label>username: <input type="text" name="username"></label>
+        <label>password: <input type="password" name="password"></label>
+        <button>Отправить</button>
+    </form>
+
+    <script>
+        let username_input = document.querySelector("input[name='username']");
+        let password_input = document.querySelector("input[name='password']");
+        let send_button = document.querySelector("button");
+
+        send_button.addEventListener("click", async function(event) {
+            await fetch(
+                "http://127.0.0.1:8000/register",
+                {
+                    method: "POST",
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: username_input.value,
+                        password: password_input.value
+                    })
+                }
+            )
+        });
+    </script>
+</body>
+</html>
