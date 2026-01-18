@@ -6,8 +6,13 @@ class Chat {
         this.websocket = this.connect();
         this.chat = document.querySelector("div.chat");
         this.sendButton = document.querySelector("button.send");
+        this.loginButton = document.querySelector("button.login");
+        this.registerButton = document.querySelector("button.register");
         this.inputMessage = document.querySelector("textarea.input");
-        this.connectionStatus = document.querySelector("div.connectionStatus")
+        this.connectionStatus = document.querySelector("div.connectionStatus");
+        this.usernameInput = document.querySelector("input[name='username']");
+        this.passwordInput = document.querySelector("input[name='password']");
+        this.infoDiv = document.querySelector("div.info");
         
         this.init();
     }
@@ -24,16 +29,29 @@ class Chat {
         this.websocket.removeEventListener("open", this);
         this.websocket.removeEventListener("close", this);
         this.websocket.removeEventListener("message", this);
+        this.connectionStatus.innerText = "Disconnected";
+        this.connectionStatus.style.color = "red";
     }
     
     init() {
         this.sendButton.addEventListener('click', this);
+        this.loginButton.addEventListener('click', this);
     }
     
-    handleEvent(event) {
+    async handleEvent(event) {
         if (event.currentTarget === this.sendButton) {
             if (event.type === "click") {
                 this.sendMessage();
+            }
+        }
+
+        if (event.currentTarget === this.loginButton) {
+            if (event.type === "click") {
+                this.websocket?.close();
+                this.disconnect();
+                if (await this.login()) {
+                    this.websocket = this.connect();
+                }
             }
         }
         
@@ -44,20 +62,26 @@ class Chat {
             }
             
             else if (event.type === "close") {
-                this.connectionStatus.innerText = "Disconnected";
-                this.connectionStatus.style.color = "red";
                 this.disconnect();
                 let intervalID = setInterval(() => {
                     this.websocket = this.connect();
                     if (this.websocket) {
                         clearInterval(intervalID);
                     }
-                }, 3000);
+                }, 10000);
             }
             
             else if (event.type === "message") {
-                let new_message = event.data;
-                this.addNewMessageInChat(new_message);
+                let data = JSON.parse(event.data);
+                if (data.type === "internal") {
+                    this.infoDiv.innerText = `User: ${data.username}`;
+                }
+
+                else if (data.type === "error" && data.reason === "unauthorized") {
+                    this.infoDiv.innerText = `Авторизуйтесь!`;
+                    this.disconnect();
+                }
+                //this.addNewMessageInChat(event.data);
             }
         }
     }
@@ -67,6 +91,31 @@ class Chat {
         if (text) {
             this.websocket.send(text);
             //this.inputMessage.value = "";    
+        }
+    }
+
+    async login() {
+        let formData = new FormData();
+        formData.append("username", this.usernameInput.value);
+        formData.append("password", this.passwordInput.value);
+        let response = await fetch(
+            "http://localhost:8000/login",
+            {
+                method: "POST",
+                credentials: "include",
+                body: formData
+            }
+        )
+        let data = await response.json();
+        if (data.type === "internal") {
+            this.infoDiv.innerText = `User: ${data.username}`;
+            this.usernameInput.value = "";
+            this.passwordInput.value = "";
+            return true;
+        }
+        else if (response.status === 401) {
+            this.infoDiv.innerText = `User: ${data.detail}`;
+            return false;
         }
     }
     
@@ -80,4 +129,4 @@ class Chat {
     }
 }
 
-let chat = new Chat("ws://127.0.0.1:8000/api/chat");
+let chat = new Chat("ws://localhost:8000/chat");

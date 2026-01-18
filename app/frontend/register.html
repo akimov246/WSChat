@@ -17,8 +17,10 @@
         let send_button = document.querySelector("button");
 
         send_button.addEventListener("click", async function(event) {
+            event.preventDefault();
+
             await fetch(
-                "http://127.0.0.1:8000/register",
+                "http://localhost:8000/register",
                 {
                     method: "POST",
                     headers: {

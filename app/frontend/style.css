@@ -11,9 +11,25 @@ body {
     box-sizing: border-box;
 }
 
+button {
+    background: dodgerblue;
+    border-radius: 1rem;
+    border: none;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(97%);
+}
+
+button:active {
+    filter: brightness(95%);
+    color: white;
+}
+
 div.container {
     display: grid;
-    grid-template-columns: 1fr 5fr 10%;
+    grid-template-columns: 30% 1fr 10%;
     grid-template-rows: 80% 1fr;
     width: 50rem;
     height: 70vh;
@@ -41,25 +57,7 @@ textarea.input {
 }
 
 button.send {
-    border-radius: 1rem;
-    border: none;
-    cursor: pointer;
-    background: #97ebff;
     grid-column: 3;
-}
-
-div.sidebar {
-    width: 100%;
-    height: 100%;
-    grid-column: 1;
-}
-
-button.send:hover {
-    filter: brightness(97%);
-}
-
-button.send:active {
-    filter: brightness(95%);
 }
 
 div.message {
@@ -69,7 +67,34 @@ div.message {
     background: white;
     overflow-wrap: break-word;
     padding: 1rem;
-    border: 0.1rem solid aqua;
+    border: 0.1rem solid dodgerblue;
     border-radius: 0.5rem;
     margin: 0.1rem;
+}
+
+div.sidebar {
+    width: 100%;
+    height: max-content;
+    grid-column: 1;
+    background: white;
+    row-gap: 0.5rem;
+    place-items: flex-start;
+    padding: 1rem 0.5rem;
+}
+
+div.sidebar div.connectionStatus {
+}
+
+div.sidebar label {
+    display: block;
+}
+
+div.sidebar input {
+    width: 90%;
+}
+
+div.sidebar button {
+    width: 90%;
+    height: 1.5rem;
+    margin: 0.5rem 0;
 }
